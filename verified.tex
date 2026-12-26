@@ -1,0 +1,225 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,geometry,xcolor,hyperref,fancyhdr}
+\geometry{left=23mm,right=23mm,top=25mm,bottom=24mm,headheight=16pt,headsep=15pt}
+\setmainfont{Noto Serif CJK SC}
+\setsansfont{Noto Sans CJK SC}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\definecolor{navy}{HTML}{142F45}
+\definecolor{sea}{HTML}{006D68}
+\definecolor{slate}{HTML}{49657B}
+\definecolor{pale}{HTML}{ECF6F4}
+\hypersetup{colorlinks=true,urlcolor=sea,pdftitle={椭圆上的三角形计数与斐波那契阈值}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea}组合几何\quad / \quad 数学证明与形式化核验}
+\fancyhead[R]{\sffamily\small\color{slate}2026.12.26}
+\fancyfoot[L]{\sffamily\small\color{slate}椭圆上两两互补的距离}
+\fancyfoot[R]{\sffamily\small\color{sea}\thepage\quad / \quad 6}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\linespread{1.29}
+\newcommand{\ttl}[1]{{\sffamily\bfseries\color{navy}\fontsize{20}{27}\selectfont #1\par}\vspace{4pt}}
+\newcommand{\sect}[1]{\par\vspace{5pt}{\sffamily\bfseries\large\color{sea}#1\par}\nopagebreak}
+\newcommand{\boldt}[1]{{\sffamily\bfseries\color{sea}#1}}
+\newcommand{\boxx}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\endgroup\par}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\la}{\lambda}
+\begin{document}\color{navy}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}
+\ttl{椭圆上的三角形计数与斐波那契阈值}
+在离心率为 $e$ 的椭圆上取 $n$ 个点，记录每个点到两个焦点的距离。从这 $2n$ 个带标号的数中任选三个，记能组成非退化三角形的选法数为 $K$。即使长度相等，也按标号区分。设 $F_1=F_2=1$，$F_{k+2}=F_{k+1}+F_k$。
+
+\boxx{\boldt{结论}\quad 对 $n\ge3$，恰好达到计数上限的最小离心率为 $1-2/F_{n+2}$。
+\[
+ \left(\exists\, P_1,\ldots,P_n,\quad K\le \frac14\binom{2n}{3}+n-2\right)
+ \qquad\Longleftrightarrow\qquad
+ e\ge 1-\frac{2}{F_{n+2}} .
+\]
+点 $P_1,\ldots,P_n$ 两两不同。$n=2$ 的最佳阈值为 $3/5$，详见第 4 页。}
+
+\sect{把几何问题化为数列问题}
+令长半轴为 $1$。把每对距离中较短的一个记为 $u_i$，按非降序排列。椭圆的定义给出另一距离为 $2-u_i$，且 $1-e\le u_i\le1$。所有长度同时除以 $u_1$，记
+\[
+ S=2/u_1,\qquad x_i=u_i/u_1,\qquad y_i=S-x_i .
+\]
+于是 $1=x_1\le\cdots\le x_n\le S/2$，且 $S\le2/(1-e)$。记
+\[
+ B=\binom n2+2\binom n3=\frac14\binom{2n}{3},\qquad E=K-B.
+\]
+我们将证明一个更强的估计，适用于满足上述约束的任意实数列，无需几何假设。
+\[
+ \boxed{\displaystyle S\ \ge\ F_{n+2}\left(\frac87\right)^{n-2-E}}\qquad(n\ge3). \tag{1}
+\]
+当 $E\le n-2$ 时即得 $2/(1-e)\ge S\ge F_{n+2}$，这就给出了猜想所需的方向。
+
+\sect{为什么出现斐波那契数}
+若每一步都满足 $x_k\ge x_{k-1}+x_{k-2}$，则 $x_k\ge F_k$。再有 $S\ge 2x_n+x_{n-1}$ 就足够了。难点是两种不等式都可能失效。下面先数清每次失效会增加多少个三角形，再用带权和把这些增加量与数列的增长联系起来。
+
+\sect{五个点的例子}
+此时 $F_7=13$。在 $e=11/13$ 的椭圆上取近焦距 $(2,2,4,6,10)/13$，恰好有 $33$ 组能组成三角形。若离心率再小一点，任何五点都会产生至少 $34$ 组。在这个例子中，$2/13+2/13=4/13$，这样的退化三角形不计入总数。
+\vfill
+{\small\color{slate}原题与构造来自 Nilotpal Kanti Sinha 在 Mathematics Stack Exchange 的
+\href{https://math.stackexchange.com/questions/5153255/}{问题 5153255} 和
+\href{https://math.stackexchange.com/a/5153340}{自答 5153340}。必要性证明与完整阈值定理已通过 Lean 4 核验。本文未经同行评审。}
+\newpage
+\ttl{01\quad 逐项计算额外的三角形}
+用 $[P]$ 表示条件 $P$ 成立时为 $1$，否则为 $0$。三角形判别只用严格不等式，等号一律视为退化。
+
+\sect{来自两个点的四种选法}
+对 $i<j$，$(x_j,y_i,y_j)$ 总能组成三角形，因为 $x_j+y_j=S>y_i$。其余三组的条件如下。
+\[
+\begin{array}{c@{\qquad}l}
+(x_i,y_i,y_j)&x_j<2x_i\\
+(x_i,x_j,y_j)&x_i+2x_j>S\\
+(x_i,y_i,x_j)&2x_i+x_j>S
+\end{array}
+\]
+记后两种条件的总次数为 $h=\sum_{i<j}([x_i+2x_j>S]+[2x_i+x_j>S])$。第一种条件分相邻、非相邻统计。对 $2\le k\le n$，定义
+\[
+ d_k=[x_k\ge 2x_{k-1}],\qquad p_k=\sum_{i=1}^{k-2}[x_k<2x_i].
+\]
+这样第一种条件在所有点对中共出现 $\sum_{k=2}^n(1-d_k+p_k)$ 次。
+
+\sect{来自三个点的八种选法}
+对 $i<j<k$，按 $i,j,k$ 的顺序用字母表示选取的距离。例如 $xyy$ 代表 $(x_i,y_j,y_k)$。把 $y_\ell=S-x_\ell$ 代入，比较最大边和另外两边之和，得到
+\[
+\begin{array}{c@{\qquad}l}
+ yyy,\ yyx&\text{总成立}\\
+ xxx,\ xyy,\ yxy&x_i+x_j>x_k\\
+ xxy,\ xyx,\ yxx&x_i+x_j+x_k>S .
+\end{array}
+\]
+例如 $xyy$ 的最大边是 $y_j$，条件为 $x_i+y_k>y_j$，即 $x_i+x_j>x_k$。令
+\[
+ a_k=\sum_{i<j<k}[x_i+x_j>x_k],\quad
+ b_k=\sum_{i<j<k}[x_i+x_j+x_k>S],\quad c_k=p_k+3a_k .
+\]
+空和为零。两类选法合并后，恒成立的项恰好给出 $B$。因此
+\boxx{\[
+ E=n-1-D_n+C_n+h+3\sum_{k=2}^n b_k,\qquad
+ D_j=\sum_{k=2}^j d_k,\quad C_j=\sum_{k=2}^j c_k . \tag{2}
+\]}
+特别地，$D_n-1-C_n-h\ge n-2-E$。下一步只需对左边这个指数建立更强的估计。每出现一次相邻翻倍，$D_n$ 就增加 $1$。每出现一组三个短边能组成的三角形，$C_n$ 至少增加 $3$。这个系数 $3$ 将在归纳中抵消数列增长不足造成的损失。
+\newpage
+\ttl{02\quad 追踪每一步的增长}
+令 $\lambda=8/7$。取 $z_1=1$，$z_j=\min(x_j,2z_{j-1})$。由归纳，$z_j\le x_j$ 且 $z_{j-1}\le z_j\le2z_{j-1}$。对 $2\le j\le n$，设
+\[
+ H_j=F_{n-j+3}z_j+F_{n-j+2}z_{j-1},\qquad
+ t_j=[z_{j-1}/z_j>2/3].
+\]
+若 $z_j=z_{j-1}+z_{j-2}$，则 $H_j=H_{j-1}$。当新项小于前一项的 $3/2$ 倍时，$t_j=1$，这会把当前要证的下界乘以 $\lambda$，以补偿下一步翻倍时可能偏小的增幅。我们证明
+\[
+ \boxed{H_j\ge F_{n+2}\lambda^{D_j-1-C_j+t_j}} . \tag{3}
+\]
+$j=2$ 时 $H_2\ge F_{n+2}$，且 $d_2+t_2\le1$，故成立。对 $j\ge3$，令
+\[
+ r=\frac{z_{j-2}}{z_{j-1}},\qquad v=\frac{z_j}{z_{j-1}},\qquad
+ q=\frac{F_{n-j+2}}{F_{n-j+3}}.
+\]
+有 $1/2\le r\le1$，$1/2\le q\le2/3$（后者由 $q\mapsto 1/(1+q)$ 保持该区间）。除下述第三项的例外外，由递推式只需验证
+\[
+ \frac{H_j}{H_{j-1}}=\frac{v+q}{1+r+q}
+ \ \ge\ \lambda^{d_j-c_j+t_j-t_{j-1}}. \tag{4}
+\]
+\boldt{情形一}\quad $d_j=1$。此时 $v=2$，$t_j=0$。若 $r>2/3$，则 $t_{j-1}=1$，比值至少为 $1$。若 $r\le2/3$，则比值至少为 $1+(1/3)/(1+2/3+2/3)=8/7$。
+
+\boldt{情形二}\quad $d_j=0$ 且 $a_j=0$。由 $x_j\ge x_{j-1}+x_{j-2}$ 及截取规则，$v\ge1+r\ge3/2$。因此 $t_j=0$，比值至少为 $1$。
+
+\boldt{情形三}\quad $j\ge4$ 且 $a_j\ge1$。此时 $d_j=0$。若 $a_j=1$，唯一满足条件的点对必为 $(j-2,j-1)$，故 $x_j\ge x_{j-1}+x_{j-3}$。由 $z_{j-3}\ge z_{j-2}/2$ 得 $v\ge1+r/2$。比值至少为 $1-r/(2(1+r+q))\ge4/5>\lambda^{-2}$，而 $c_j\ge3$。若 $a_j\ge2$，则 $c_j\ge6$，比值至少为 $(1+q)/(2+q)\ge3/5>\lambda^{-5}$。两种情况均满足 (4)。
+
+\boldt{第三项的例外}\quad $j=3$ 且 $a_3=1$ 时直接验证 (3)。此时 $d_3=0$。若 $x_3\ge2$，则 $z_3\ge2$，$H_3\ge F_{n+2}$，且指数非正。若 $x_3<2$，则 $D_3=0$，$p_3=1$，$C_3=4$，指数至多为 $-4$。由 $z_2,z_3\ge1$ 得 $H_3/F_{n+2}\ge(1+q)/(2+q)\ge3/5>\lambda^{-4}$。归纳完成。
+\newpage
+\ttl{03\quad 从最后两项回到椭圆}
+记 $X=z_n$，$r=z_{n-1}/X$，$t=t_n=[r>2/3]$，故 $H_n=(2+r)X$。我们证明
+\[
+ \frac{S}{H_n}\ge\lambda^{-h-t}. \tag{5}
+\]
+\boldt{若 $h=0$}，则 $S\ge 2x_n+x_{n-1}\ge H_n$。
+
+\boldt{若 $h=1$}，则 $S\ge 2x_n+x_{n-2}$，否则 $(n-2,n)$ 和 $(n-1,n)$ 都会对 $h$ 有贡献。由 $z_{n-2}\ge z_{n-1}/2$，
+\[
+ \frac{S}{H_n}\ge\frac{2+r/2}{2+r}\ge
+ \begin{cases}
+ 7/8=\lambda^{-1}, &r\le2/3,\\
+ 5/6>\lambda^{-2}, &r>2/3 .
+ \end{cases}
+\]
+\boldt{若 $h=2$}，则 $S\ge x_n+2x_{n-1}$，或者 $S\ge2x_n+x_{n-2}$。否则最后一对贡献两次，$(n-2,n)$ 又贡献一次。两种下界分别给出
+\[
+ \frac{1+2r}{2+r}\ge\frac45,\qquad
+ \frac{2+r/2}{2+r}\ge\frac56.
+\]
+所以 $S/H_n\ge4/5>\lambda^{-2}$。
+
+\boldt{若 $h\ge3$}，由 $S\ge2X$ 得 $S/H_n\ge2/(2+r)$。当 $r\le2/3$ 时下界至少为 $3/4>\lambda^{-3}$，否则至少为 $2/3>\lambda^{-4}$。这就证明了 (5)。
+
+\boxx{将 (5)、(3)、(2) 依次代入，得到
+\[
+ S\ge H_n\lambda^{-h-t}\ge F_{n+2}\lambda^{D_n-1-C_n-h}
+ \ge F_{n+2}\lambda^{n-2-E}.
+\]
+即得 (1)，从而证明离心率下界。}
+
+\sect{等号构造和两点情形}
+当 $n\ge3$ 且 $e\ge1-2/F_{n+2}$，取 $u_i=2F_i/F_{n+2}$。这些数都在 $[1-e,1]$ 内，由近焦距的连续性与椭圆对称性可实现，前两个相等值可取在两个不同的点上。此时 $x_i=F_i$，$S=F_{n+2}=2F_n+F_{n-1}$。因 $F_i+F_j\le F_k$（$i<j<k$），且 $F_{i+2}\ge2F_i$，故 $h=0$，$a_k=b_k=p_k=0$，相邻翻倍只发生在 $k=3$。由 (2) 得 $E=n-2$。
+
+$n=2$ 时单独考虑原命题。若 $E=0$，必须 $x_2\ge2$ 且 $S\ge1+2x_2\ge5$，故 $e\ge3/5$。取 $(u_1,u_2)=(2/5,4/5)$ 即可达到。因此两点时原猜想的必要条件仍成立，但 $1/3$ 可提高到 $3/5$。\hfill$\square$
+
+\newpage
+\ttl{04\quad 形式化证明如何对应原题}
+\boxx{\boldt{核验结果}\quad Lean 4.26.0 与 Mathlib v4.26.0 已检查原猜想、最优构造、两个精确阈值及加强式。对所有 $n$ 的论证在实数上完成。下文列出可供复核的定义和定理，全部位于 \texttt{Ellipse} 命名空间。}
+
+\sect{先从真实坐标计算}
+形式化文件把长半轴归一为 $1$，以长轴为横轴。这种平移、旋转和统一缩放不改变严格三角形不等式。设 $P=(a,b)$，则
+\[
+ (1-e^2)a^2+b^2=1-e^2,\qquad
+ d_{\pm}=\sqrt{(a\mp e)^2+b^2}=1\mp ea .
+\]
+\texttt{focusFacts} 从椭圆方程推出 $|a|\le1$，再推导两个根式。每点贡献两个独立的距离标号。\texttt{K} 直接对未排序的距离列表计数。\texttt{pick1}、\texttt{pick2} 和 \texttt{triangles} 按位置递归选取三个数，\texttt{tri} 同时检验三条严格不等式。
+
+\sect{计数和几何之间的连接}
+\texttt{permTri} 证明距离列表重排不影响计数。\texttt{triangles\_labels} 证明列表计数等于第 2 页按点分类的计数。\texttt{sortedLengths} 再把任意点列转成按近焦距离排序的互补距离对。排序由置换实现，相等的数保持各自的标号。
+
+对充分性，给定近焦距 $u$，取 $t=(1-u)/e$。构造中 $e>0$，$0\le t\le1$，可取
+\[
+ (a,b)=\left(\pm t,\sqrt{(1-e^2)(1-t^2)}\right).
+\]
+第一个点用负号，其余用正号。由于 $u_1=u_2<1$，前两个点的横坐标异号且非零。其余值严格递增。\texttt{realize} 据此证明构造满足单射条件。
+
+\sect{加强式的几何形式}
+令 $L=\tfrac14\binom{2n}{3}+n-2$。由于 $S\le2/(1-e)$，式 (1) 给出
+\[
+ \boxed{(1-e)F_{n+2}(8/7)^{L-K}\le2}\qquad(n\ge3).
+\]
+定理 \texttt{geometry\_bound} 对重复点也成立。$n=2$ 时不能照搬此式，例如圆上取两个不同的点，有 $K=4$、$L=1$，左边为 $3(7/8)^3>2$。这不影响原猜想。
+\newpage
+\ttl{05\quad 复核记录与证据范围}
+\sect{主定理与源码入口}
+\renewcommand{\arraystretch}{1.26}
+{\small
+\begin{tabular}{@{}l@{\quad}l@{}}
+\texttt{original\_question} & $n\ge2$，低于原题给出的离心率时 $K>L$。\\
+\texttt{geometry\_bound} & $n\ge3$，任意点列的定量下界。\\
+\texttt{conjecture} & $n\ge3$ 的必要性，允许出现重复点。\\
+\texttt{construction} & $n\ge3$，达到阈值后存在 $n$ 个不同点使 $K=L$。\\
+\texttt{threshold} & $n\ge3$，存在 $K\le L$ 的构型当且仅当 $e\ge1-2/F_{n+2}$。\\
+\texttt{threshold\_two} & $n=2$，存在 $K\le1$ 的构型当且仅当 $e\ge3/5$。\\
+\end{tabular}}
+
+\sect{Lean 检查了什么}
+源码 \texttt{FibonacciEllipse.lean} 不含 \texttt{sorry} 或 \texttt{admit}，没有自设公理。
+
+使用 \texttt{-t0} 和 \texttt{-DwarningAsError=true} 检查，程序正常退出。六个主定理各自的 \texttt{\#print axioms} 输出都只包含
+\[
+ \texttt{propext}\,,\quad \texttt{Classical.choice}\,,\quad \texttt{Quot.sound}\,.
+\]
+这三项分别是命题外延性、经典选择和商类型的标准公理。项目包附有完整命令、源码校验值和运行日志。检查的是 Lean 代码里的数学命题，中文说明仍须由读者对照阅读。
+
+\sect{独立的有限规模复核}
+\boldt{实数反例搜索}\quad 对每个 $n=2,\ldots,15$，Z3 直接使用已排序的 $2n$ 条距离，枚举下标三元组，要求 $K\le L$ 且 $S$ 严格低于相应最佳阈值。$S$ 的阈值在 $n=2$ 时为 $5$，其余为 $F_{n+2}$。全部返回 \texttt{unsat}。$n=15$ 首轮超时，延长时间后完成。该方法不使用归纳引理或式 (2)。
+
+\boldt{整数枚举}\quad 对 $2\le n\le8$、$2\le S\le20$ 的正整数互补距离，遍历 $140\,877$ 组非降序配置，直接计数与公式相符。另核对了 $3\le n\le100$ 的 $98$ 组构造。两组检查都仅用来交叉核对。
+\vfill
+\boxx{\small\boldt{结论边界}\quad 原作者提出问题并给出达到阈值的构造。本文给出必要性的证明及机器核验。机器核验不能确定文献优先权，也不代表已完成同行评审。}
+\end{document}
