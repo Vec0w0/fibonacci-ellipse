@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Ellipse.original_question",
+    "Ellipse.geometry_bound",
+    "Ellipse.conjecture",
+    "Ellipse.construction",
+    "Ellipse.threshold",
+    "Ellipse.threshold_two"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

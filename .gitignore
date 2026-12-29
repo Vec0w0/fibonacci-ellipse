@@ -1,11 +1,4 @@
 .lake/
 *.olean
 *.ilean
-*.olean.*
-__pycache__/
-*.pyc
-.venv/
-*.aux
-*.log
-*.out
-*.synctex.gz
+*.ndjson

@@ -1,31 +1,28 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Data.Nat.Fib.Basic
-import Mathlib.Algebra.Order.Field.Power
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Fin.Tuple.Sort
-import Mathlib.Data.Real.Sqrt
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Data.Nat.Fib.Basic
+public import Mathlib.Algebra.Order.Field.Power
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.LinearCombination
 
 /-!
-# A Fibonacci threshold for triangles among elliptic focal distances
-Problem and attaining construction: Nilotpal Kanti Sinha
-https://math.stackexchange.com/questions/5153255
-https://math.stackexchange.com/a/5153340
-Independent proof of the lower bound and machine verification, 2026-12-26.
+# Sharp bounds for triangles among elliptic focal distances
 
-Read the last section for the original question, the quantitative strengthening
-and both sharp thresholds. The theorem 'original_question' includes n = 2.
-K uses all triples of positions from the unsorted list of Euclidean distances.
-The ellipse has semimajor axis one. Common positive scaling preserves all
-strict triangle inequalities. No numerical testing is used by this file.
+Full proof in the normalized coordinates described in the README.
+The problem and the attaining construction are due to Nilotpal Kanti Sinha.
+The final section gives the six statements checked against Challenge.
 -/
 
+@[expose] public section
 /-!
 We use zero-based indices. 'acc n f' sums the values at 0,...,n-1.
 The count is over labelled lengths, so equal numbers retain their multiplicity.
@@ -79,8 +76,8 @@ def rate : ℝ := 8/7
 
 variable {x : ℕ → ℝ} {s : ℝ} {j i n : ℕ}
 
-lemma hit0 {a b : ℝ} (h : b ≤ a) : hit a b = 0 := if_neg (not_lt.mpr h)
-lemma hit1 {a b : ℝ} (h : a < b) : hit a b = 1 := if_pos h
+lemma hit0 {a b : ℝ} (h : b ≤ a) : hit a b = 0 := ite_eq_right (not_lt.mpr h)
+lemma hit1 {a b : ℝ} (h : a < b) : hit a b = 1 := ite_eq_left h
 lemma hitNN (a b : ℝ) : 0 ≤ hit a b := by unfold hit; split <;> decide
 lemma flag01 (a b : ℝ) : 0 ≤ flag a b ∧ flag a b ≤ 1 := by
   unfold flag hit; split <;> decide
@@ -156,7 +153,7 @@ private lemma triHit {a b c u v : ℝ}
   simp only [h]
 
 private lemma triOne {a b c : ℝ} (h : a < b+c ∧ b < a+c ∧ c < a+b) :
-    tri a b c = 1 := if_pos h
+    tri a b c = 1 := ite_eq_left h
 
 private lemma twoEq {a b s : ℝ} (p : 0 < a) (ab : a ≤ b) (bs : 2*b ≤ s) :
     two s a b = 1 + hit b (2*a) + (hit s (a+2*b) + hit s (2*a+b)) := by
@@ -441,7 +438,8 @@ theorem potential (hm : Monotone x) (hp : 0 < x 0) (k m : ℕ) :
     · have hk : k = 0 := by by_contra q; exact ok (fun h => (q h).elim)
       subst k
       have bad : x 2 < x 0 + x 1 := lt_of_not_ge (fun h => ok (fun _ => h))
-      simpa only [Nat.cast_one] using initial3 hm hp bad m
+      simp only [Nat.zero_add, Nat.cast_one]
+      exact initial3 hm hp bad m
 
 end Ellipse
 end
@@ -536,7 +534,8 @@ theorem quantitative (hn : 3 ≤ n) (hm : Monotone x) (hp : 0 < x 0)
   rw [mul_assoc (F _ * x 0), ← zpow_add₀ ratePos.ne'] at c
   rw [count_eq hm hp hs]
   convert c using 3
-  all_goals (push_cast; ring)
+  push_cast
+  ring
 
 /-- Sharp necessary bound, with the count written using ordinary binomials. -/
 theorem necessary (hn : 3 ≤ n) (hm : Monotone x) (hp : 0 < x 0)
@@ -890,12 +889,12 @@ theorem sortedLengths {P : Fin n → Point} (h0 : 0 ≤ e) (h1 : e < 1)
   · intro i j hij
     by_cases h : j < n
     · have g : i < n := lt_of_le_of_lt hij h
-      simp only [x, dif_pos h, dif_pos g]
+      simp only [x, dite_eq_left h, dite_eq_left g]
       exact Tuple.monotone_sort f (Fin.mk_le_mk.mpr hij)
-    · simpa only [x, dif_neg h] using (bx i).2
+    · simpa only [x, dite_eq_right h] using (bx i).2
   · apply flatten_pairs _ σ
     intro i
-    simp only [x, dif_pos i.isLt, f]
+    simp only [x, dite_eq_left i.isLt, f]
     exact pairPerm h0 h1 (onE _)
 
 -- Explicit coordinates for the construction. Reflect the first point in
@@ -938,7 +937,7 @@ theorem realize {x : ℕ → ℝ} (h0 : 0 < e) (h1 : e < 1) (first : x 0 < 1)
     by_cases g : i.val = 0
     · have v : j.val ≠ 0 := by omega
       have ab := congrArg Prod.fst eq
-      simp only [P, pointAt, g, if_true, if_neg v] at ab
+      simp only [P, pointAt, g, ite_true, ite_eq_right v] at ab
       have neg : 0 < (1-x 0)/e := div_pos (by linarith) h0
       have pos : 0 ≤ (1-x j.val)/e := div_nonneg (by linarith [(bounds _ j.isLt).2]) h0.le
       linarith
@@ -1083,13 +1082,6 @@ theorem original_question (hn : 2 ≤ n) (h0 : 0 ≤ e) (h1 : e < 1)
     exact lt_of_not_ge fun hK => (show ¬(3/5:ℝ) ≤ e by linarith)
       ((threshold_two h0 h1).mp ⟨P,inj,hP,hK⟩)
   · exact conjecture h h0 h1 below P hP
-
-#print axioms original_question
-#print axioms geometry_bound
-#print axioms conjecture
-#print axioms construction
-#print axioms threshold
-#print axioms threshold_two
 
 end Ellipse
 end

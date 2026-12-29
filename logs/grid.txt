@@ -1,8 +1,0 @@
-n = 2, checked 385
-n = 3, checked 1,210
-n = 4, checked 3,289
-n = 5, checked 8,008
-n = 6, checked 17,875
-n = 7, checked 37,180
-n = 8, checked 72,930
-Passed 140,877 grid cases and 98 Fibonacci constructions.

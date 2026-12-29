@@ -1,0 +1,130 @@
+version: v0.4
+project:
+  name: A sharp Fibonacci threshold for triangles among elliptic focal distances
+  description: >-
+    For n distinct points on a normalized ellipse, count unordered triples of
+    labelled focal distances satisfying all three strict triangle inequalities.
+    For n at least three, a count at most one quarter of binom(2n,3) plus n
+    minus two is attainable exactly when the eccentricity is at least
+    1 - 2/F(n+2). Equality in the count is then attainable. The formalization
+    proves a quantitative inequality that also allows coincident points,
+    derives the necessary condition asked by Nilotpal Kanti Sinha, verifies
+    his attaining construction, and proves the separate sharp threshold 3/5
+    for two distinct points.
+  authors: [Vec0w0]
+  responsible_maintainers: [Vec0w0]
+  license: MIT
+classification:
+  arxiv: [math.CO, math.MG]
+  msc2020: ["51M16", "11B39", "05A15"]
+sources:
+  - title: A Fibonacci conjecture on triangle inequalities among elliptic focal distances
+    authors: [Nilotpal Kanti Sinha]
+    contributors:
+      - name: Nilotpal Kanti Sinha
+        role: Problem proposer
+    id: https://math.stackexchange.com/questions/5153255/
+    type: web discussion
+    location: Question 5153255, 31 October 2026, conjecture and final question
+    relationship: independently-proves
+    note: >-
+      The lower-bound direction is posed as a conjecture. The proof here uses
+      a weighted Fibonacci recurrence. The quantitative bound and exact
+      two-point threshold go beyond the requested necessary condition.
+    license: CC-BY-SA-4.0
+  - title: Answer to A Fibonacci conjecture on triangle inequalities among elliptic focal distances
+    authors: [Nilotpal Kanti Sinha]
+    id: https://math.stackexchange.com/a/5153340
+    type: web discussion
+    location: Answer 5153340, 1 November 2026, Fibonacci construction
+    relationship: formalizes
+    note: >-
+      Source for attainment at n at least three. The Lean realization uses
+      opposite horizontal signs for the two initially equal shorter lengths.
+      The development includes its own proof of the counting identities.
+    license: CC-BY-SA-4.0
+related_formalizations:
+  - id: https://github.com/Vec0w0/fibonacci-ellipse/tree/a4867eeb4476d2ed0df2441aabec90bd9b6f570d
+    relationship: builds-on
+    note: >-
+      Earlier Lean 4.26.0 version of this project, FibonacciEllipse.lean.
+      The full proof is included here, ported to the module system and
+      separated from its comparison statement.
+status:
+  scope: >-
+    Real plane, horizontal semimajor axis one, 0 <= e < 1. All triples are
+    counted by position. The six challenge theorem holes are intentional.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: Ellipse.original_question
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: Ellipse.geometry_bound
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: Ellipse.conjecture
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: Ellipse.construction
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: Ellipse.threshold
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+    - declaration: Ellipse.threshold_two
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: comparator.json
+automation:
+  methods:
+    - method: agent
+      framework: AI-assisted mathematical development and Lean 4
+      tool_setup: >-
+        AI assisted the proof derivation and Lean implementation of the
+        earlier version. No precise original model or compute budget is asserted.
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: >-
+        Ported the proof to Lean 4.37.1, prepared the Challenge and Solution,
+        checked the statement correspondence, compiled and ran local checks.
+  notes: >-
+    The responsible maintainer selected the project and directed verification.
+    Automated work includes substantive mathematical reasoning, coding and
+    preparation of this account. External numerical checks do not enter the proof.
+fidelity:
+  divergences: >-
+    The geometric normalization by a rigid motion and positive uniform scaling
+    is explained in the README and is not itself formalized. The original
+    question concerns distinct points. The quantitative inequality and the
+    strict lower bound for n at least three also hold with repetitions.
+    The necessary condition for two points is weaker than the sharp result.
+review:
+  status: agent-reviewed
+  notes: >-
+    Local checks on the Lean source and statement interface, including axiom
+    reports and a Windows Comparator run without Linux bubblewrap isolation.
+    No independent human peer review or registry decision is claimed.
+alignment:
+  namespace: Ellipse
+  statements:
+    - source: Question 5153255, necessary direction for n at least two
+      lean: Ellipse.original_question
+      module: Solution
+      status: proved
+    - source: Answer 5153340, attaining construction for n at least three
+      lean: Ellipse.construction
+      module: Solution
+      status: proved
